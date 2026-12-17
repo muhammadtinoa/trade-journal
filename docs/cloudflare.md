@@ -35,7 +35,7 @@ JOURNAL_SECRET=rahasialokal
 
 ## Secret produksi
 
-- `JOURNAL_PASSWORD`: password login. Ganti: `npx wrangler secret put JOURNAL_PASSWORD`.
+- `JOURNAL_PASSWORD`: password login, wajib (tanpa ini Worker menjawab 503 ke semua request). Ganti: `npx wrangler secret put JOURNAL_PASSWORD`.
 - `JOURNAL_SECRET`: kunci enkripsi API key AI / kredensial broker yang disimpan. **Jangan diganti atau
   hilang**: kalau berubah, kredensial yang sudah tersimpan tidak bisa dibuka lagi (harus diisi ulang).
 - `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` (opsional): bisa juga diisi lewat Settings → AI.

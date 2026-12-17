@@ -46,8 +46,13 @@ const cookie = (request: Request, name: string) =>
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    // A workers.dev URL is public: never serve the journal without a password.
+    if (!env.JOURNAL_PASSWORD)
+      return new Response("Set the JOURNAL_PASSWORD secret first (docs/cloudflare.md).", {
+        status: 503,
+      });
     const open = url.pathname === "/login" || url.pathname === "/api/auth";
-    if (env.JOURNAL_PASSWORD && !open) {
+    if (!open) {
       const valid =
         cookie(request, "journal_session") === (await sessionToken(env.JOURNAL_PASSWORD));
       if (!valid) {
