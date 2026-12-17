@@ -25,3 +25,8 @@ data/
 .DS_Store
 *.log
 coverage/
+
+# Cloudflare build
+.open-next/
+.wrangler/
+.dev.vars

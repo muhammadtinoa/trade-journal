@@ -10,11 +10,26 @@ const globalForDb = globalThis as unknown as { __journalDb?: ReturnType<typeof c
 
 const createDb = () => {
   const dir = dataDir();
-  mkdirSync(dir, { recursive: true });
+  // Cloudflare build: the database lives in the JournalStore Durable Object, not on disk.
+  if (process.env.JOURNAL_TARGET !== "cloudflare") mkdirSync(dir, { recursive: true });
   return drizzle(openJournalDatabase(join(dir, "journal.db")), { schema });
 };
 
-/** Singleton across Next dev hot reloads. */
-export const db = globalForDb.__journalDb ?? (globalForDb.__journalDb = createDb());
+const getDb = () => globalForDb.__journalDb ?? (globalForDb.__journalDb = createDb());
+
+/**
+ * Singleton across Next dev hot reloads. Cloudflare builds open it on first use, since the
+ * Durable Object storage only exists while a request is served (not during `next build`).
+ */
+export const db: ReturnType<typeof createDb> =
+  process.env.JOURNAL_TARGET === "cloudflare"
+    ? new Proxy({} as ReturnType<typeof createDb>, {
+        get(_, property) {
+          const target = getDb();
+          const value = Reflect.get(target, property, target);
+          return typeof value === "function" ? value.bind(target) : value;
+        },
+      })
+    : getDb();
 
 export * from "./schema";

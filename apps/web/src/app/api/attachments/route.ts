@@ -3,6 +3,7 @@ import { db, attachments, trades, notes, missedTrades, propAccounts, propEntries
 import { handler, ok, requireValue } from "@/server/api";
 import { newId, nowIso } from "@/server/ids";
 import { attachmentMime, MAX_ATTACHMENT_SIZE } from "@/lib/attachment-validation";
+import { saveAttachmentChunks, splitAttachment } from "@/server/attachment-data";
 function owner(type: string, id: string) {
   if (type === "prop-account")
     return !!db
@@ -69,17 +70,21 @@ export const POST = handler(async (request: Request) => {
     mime = attachmentMime(bytes);
   requireValue(mime, "Supported files: PNG, JPEG, WebP and PDF.");
   const id = newId();
-  db.insert(attachments)
-    .values({
-      id,
-      ownerType: type,
-      ownerId,
-      name: file.name.slice(0, 200),
-      mime,
-      size: bytes.length,
-      data: bytes,
-      createdAt: nowIso(),
-    })
-    .run();
+  const { head, rest } = splitAttachment(bytes);
+  db.transaction(() => {
+    db.insert(attachments)
+      .values({
+        id,
+        ownerType: type,
+        ownerId,
+        name: file.name.slice(0, 200),
+        mime,
+        size: bytes.length,
+        data: head,
+        createdAt: nowIso(),
+      })
+      .run();
+    saveAttachmentChunks(id, rest);
+  });
   return ok({ id });
 });

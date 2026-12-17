@@ -208,6 +208,12 @@ export const attachments = sqliteTable("attachments", {
   data: blob("data", { mode: "buffer" }).notNull(),
   createdAt: text("created_at").notNull(),
 });
+/** Bytes past the first CHUNK of an attachment (Cloudflare SQLite caps a row at 2 MB). */
+export const attachmentChunks = sqliteTable("attachment_chunks", {
+  attachmentId: text("attachment_id").notNull(),
+  seq: integer("seq").notNull(),
+  data: blob("data", { mode: "buffer" }).notNull(),
+});
 export const noteTemplates = sqliteTable("note_templates", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),

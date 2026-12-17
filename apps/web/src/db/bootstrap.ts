@@ -198,6 +198,10 @@ CREATE TABLE IF NOT EXISTS import_batches (
  snapshot_json TEXT NOT NULL, created_at TEXT NOT NULL
 );
 CREATE UNIQUE INDEX IF NOT EXISTS import_batch_unique ON import_batches(account_id, format, fingerprint);
+CREATE TABLE IF NOT EXISTS attachment_chunks (
+ attachment_id TEXT NOT NULL REFERENCES attachments(id) ON DELETE CASCADE,
+ seq INTEGER NOT NULL, data BLOB NOT NULL, PRIMARY KEY (attachment_id, seq)
+);
 `;
 
 const hasColumn = (sqlite: Database.Database, table: string, name: string) =>

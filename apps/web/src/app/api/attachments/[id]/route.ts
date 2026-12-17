@@ -1,12 +1,13 @@
 import { eq } from "drizzle-orm";
 import { db, attachments } from "@/db";
 import { handler, ok, bad } from "@/server/api";
+import { loadAttachmentData } from "@/server/attachment-data";
 type Context = { params: Promise<{ id: string }> };
 export const GET = handler(async (_request: Request, { params }: Context) => {
   const { id } = await params;
   const a = db.select().from(attachments).where(eq(attachments.id, id)).get();
   if (!a) return bad("Attachment not found", 404);
-  return new Response(new Uint8Array(a.data), {
+  return new Response(new Uint8Array(loadAttachmentData(a.id, a.data)), {
     headers: {
       "Content-Type": a.mime,
       "X-Content-Type-Options": "nosniff",
